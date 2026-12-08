@@ -1,5 +1,6 @@
 import { StrictMode, useState, useMemo, useEffect, useRef, useCallback } from 'react'
 import { createRoot } from 'react-dom/client'
+import JSZip from 'jszip'
 import { GoogleMap, LoadScript, MarkerF } from '@react-google-maps/api'
 import L from 'leaflet'
 import { MapContainer, Marker, TileLayer, useMapEvents } from 'react-leaflet'
@@ -724,6 +725,50 @@ function CopyButton({ text }) {
   )
 }
 
+async function downloadComponentZip(component) {
+  if (!component.files?.length) {
+    throw new Error(`No source files are available for ${component.name}.`)
+  }
+
+  const zip = new JSZip()
+  component.files.forEach((file) => {
+    zip.file(`${component.componentDir}/${file.name}`, file.content)
+  })
+
+  const blob = await zip.generateAsync({ type: 'blob' })
+  const url = URL.createObjectURL(blob)
+  const link = document.createElement('a')
+  link.href = url
+  link.download = `${component.componentDir}.zip`
+  document.body.appendChild(link)
+  link.click()
+  link.remove()
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000)
+}
+
+function DownloadZipButton({ component }) {
+  const [isDownloading, setIsDownloading] = useState(false)
+
+  const handleDownload = async (event) => {
+    event.stopPropagation()
+    setIsDownloading(true)
+    try {
+      await downloadComponentZip(component)
+    } catch (error) {
+      console.error('Unable to create component ZIP:', error)
+      window.alert(`Unable to download ${component.name}. Please try again.`)
+    } finally {
+      setIsDownloading(false)
+    }
+  }
+
+  return (
+    <button className="btn-download" onClick={handleDownload} disabled={isDownloading}>
+      {isDownloading ? 'Preparing ZIP…' : '↓ Download ZIP'}
+    </button>
+  )
+}
+
 /* ─── Code Viewer ─── */
 function CodeViewer({ component }) {
   const [activeFile, setActiveFile] = useState(0)
@@ -801,9 +846,7 @@ function ComponentCard({ component, onClick }) {
           <span className="card-meta-item">📦 {component.version}</span>
           <span className="card-meta-item">⚛️ React</span>
         </div>
-        <span className="btn-download" style={{ pointerEvents: 'none' }}>
-          View →
-        </span>
+        <DownloadZipButton component={component} />
       </div>
     </div>
   )
@@ -833,6 +876,7 @@ function DetailPage({ component, onBack }) {
         <div className="detail-page-meta">
           <StatusBadge status={component.status} />
           <span className="detail-version">{component.version}</span>
+          <DownloadZipButton component={component} />
         </div>
       </div>
 
