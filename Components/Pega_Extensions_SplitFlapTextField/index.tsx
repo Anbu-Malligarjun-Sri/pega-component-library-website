@@ -13,6 +13,7 @@ export type SplitFlapTextFieldProps = SplitFlapTextStyleProps & {
   validatemessage?: string;
   disabled?: boolean;
   readOnly?: boolean;
+  displayMode?: string;
   required?: boolean;
   getPConnect: () => typeof PConnect;
 };
@@ -27,6 +28,7 @@ export const PegaExtensionsSplitFlapTextField = (props: SplitFlapTextFieldProps)
     disabled = false,
     readOnly = false,
     required = false,
+    displayMode,
     tileColor = '#111827',
     textColor = '#f8fafc',
     tileRadius = 8,
@@ -36,34 +38,41 @@ export const PegaExtensionsSplitFlapTextField = (props: SplitFlapTextFieldProps)
   } = props;
   const [inputValue, setInputValue] = useState(value);
   const pConnect = getPConnect();
-  const actions = pConnect.getActionsApi();
+  const isDisplayOnly = displayMode === 'DISPLAY_ONLY';
   const property = pConnect.getStateProps().value;
 
   useEffect(() => setInputValue(value), [value]);
 
   const commitValue = (nextValue: string) => {
     setInputValue(nextValue);
+    const actions = pConnect.getActionsApi();
     actions.updateFieldValue(property, nextValue);
     actions.triggerFieldChange(property, nextValue);
   };
 
   return (
     <FieldShell>
-      <label htmlFor={`split-flap-field-${property}`}>{label}</label>
-      <FieldInput
-        id={`split-flap-field-${property}`}
-        value={inputValue}
-        placeholder={placeholder}
-        required={required}
-        disabled={disabled}
-        readOnly={readOnly}
-        aria-label={label}
-        onChange={(event) => setInputValue(event.target.value)}
-        onBlur={() => {
-          if (!readOnly && inputValue !== value) commitValue(inputValue);
-        }}
-      />
-      <PreviewLabel>Animated preview</PreviewLabel>
+      {isDisplayOnly ? (
+        <span>{label}</span>
+      ) : (
+        <>
+          <label htmlFor={`split-flap-field-${property}`}>{label}</label>
+          <FieldInput
+            id={`split-flap-field-${property}`}
+            value={inputValue}
+            placeholder={placeholder}
+            required={required}
+            disabled={disabled}
+            readOnly={readOnly}
+            aria-label={label}
+            onChange={(event) => setInputValue(event.target.value)}
+            onBlur={() => {
+              if (!readOnly && inputValue !== value) commitValue(inputValue);
+            }}
+          />
+          <PreviewLabel>Animated preview</PreviewLabel>
+        </>
+      )}
       <SplitFlapText
         text={inputValue}
         aria-label={`${label} preview`}

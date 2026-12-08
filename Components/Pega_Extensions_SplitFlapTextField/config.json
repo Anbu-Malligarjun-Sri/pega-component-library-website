@@ -92,13 +92,14 @@
         },
         {
             "format": "LABEL",
-            "label": "Pega_Extensions 5.0.4, Tue Sep 22 2026, 26.1.1-105720",
+            "label": "Pega_Extensions 5.0.4, Tue Dec 08 2026, 26.1.1-105720",
             "name": "PegaAboutData",
             "variant": "primary"
         }
     ],
     "defaultConfig": {
-        "label": "Display text",
+        "label": "@L $this.label",
+        "detailFVLItem": true,
         "placeholder": "Enter text",
         "fontSize": 52,
         "tileColor": "#111827",
@@ -106,7 +107,7 @@
         "gap": 6,
         "tileRadius": 8
     },
-    "buildDate": "2026-09-22T07:13:32.888Z",
+    "buildDate": "2026-12-08T04:59:17.585Z",
     "infinityVersion": "26.1.1-105720",
     "packageCosmosVersion": "9.23.4"
 }

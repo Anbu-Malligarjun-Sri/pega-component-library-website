@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from '@storybook/react-webpack5';
+import type { Meta, StoryObj } from '@storybook/react';
 import { PegaExtensionsProfileCard } from './index';
 
 const meta = {
@@ -37,7 +37,7 @@ export const Default: Story = {
         {...args}
         getPConnect={() =>
           ({
-            getValue: () => '',
+            getValue: (key: string) => (key === '.ProfileImage' ? 'data:image/png;base64,iVBORw0KGgo=' : ''),
           }) as unknown as typeof PConnect
         }
       />
@@ -65,6 +65,6 @@ export const MappedImage: Story = {
     handle: 'case-contact',
     status: 'Verified',
     imageUrl: '',
-    imageProperty: 'ProfileImage',
+    imageProperty: '@P .ProfileImage',
   },
 };
